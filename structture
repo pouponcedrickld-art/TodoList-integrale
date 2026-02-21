@@ -1,0 +1,66 @@
+src/
+│
+├── assets/
+│   └── styles/theme.css
+│
+├── components/
+│   ├── Navbar.vue
+│   ├── ThemeToggle.vue
+│   ├── AddTodo.vue
+│   ├── TodoItem.vue
+│   ├── TodoList.vue
+│   ├── ConfirmModal.vue
+│
+├── views/
+│   ├── LoginView.vue
+│   ├── DashboardView.vue
+│   ├── TrashView.vue
+│   └── NotFoundView.vue
+│
+├── router/index.js
+├── stores/
+│   ├── authStore.js
+│   ├── todoStore.js
+│   └── themeStore.js
+│
+├── composables/
+│   └── useLocalStorage.js
+│
+├── App.vue
+└── main.js
+
+
+
+Étape 1
+
+✔ Setup projet
+✔ Router + Pinia
+
+Étape 2
+
+✔ Auth
+✔ Guards
+
+Étape 3
+
+✔ CRUD simple
+
+Étape 4
+
+✔ LocalStorage
+
+Étape 5
+
+✔ Corbeille
+
+Étape 6
+
+✔ Drag & Drop
+
+Étape 7
+
+✔ Notifications
+
+Étape 8
+
+✔ Mode sombre

@@ -1,0 +1,11 @@
+/* Mode clair (par défaut) */
+body.light {
+  background-color: #ffffff;
+  color: #333333;
+}
+
+/* Mode sombre */
+body.dark {
+  background-color: #121212;
+  color: #ffffff;
+}
