@@ -6,10 +6,14 @@ const themeStore = useThemeStore()
 
 // Appliquer le thème actuel au chargement
 onMounted(() => {
-  document.body.classList.add(themeStore.theme)
+  themeStore.applyTheme()
 })
 </script>
 
 <template>
   <router-view />
 </template>
+
+<style>
+/* Styles de base sont maintenant gérés par themes.css */
+</style>
