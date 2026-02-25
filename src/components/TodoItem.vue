@@ -1,27 +1,19 @@
 <script setup>
 import { ref } from 'vue'
 import { useTodoStore } from '@/stores/todoStore'
-
 const props = defineProps({
     todo: Object
 })
-
 const store = useTodoStore()
-
-// Toggle completion
 const toggleComplete = () => {
     store.toggleComplete(props.todo.id)
 }
-
-// Edit the todo (not implemented here)
 const editTodo = () => {
     const newTitle = prompt("Entrez un nouveau titre", props.todo.title)
     if (newTitle) {
         store.updateTodo(props.todo.id, newTitle)
     }
 }
-
-// Delete todo (soft delete)
 const deleteTodo = () => {
     if (confirm("Êtes-vous sûr de vouloir supprimer cette tâche ?")) {
         store.deleteTodo(props.todo.id)

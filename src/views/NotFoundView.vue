@@ -1,3 +1,8 @@
+    
+    <script setup>
+    
+    </script>
+    
 <template>
     <div class="not-found">
         <h1>404</h1>
@@ -5,10 +10,6 @@
         <router-link to="/" class="back-home">Retour à l'accueil</router-link>
     </div>
 </template>
-
-<script setup>
-// Pas besoin de script ici pour cette page, sauf si tu veux ajouter des fonctionnalités
-</script>
 
 <style scoped>
 .not-found {

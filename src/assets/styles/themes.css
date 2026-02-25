@@ -1,11 +1,31 @@
-/* Mode clair (par défaut) */
-body.light {
-  background-color: #ffffff;
-  color: #333333;
+
+   /* MODE CLAIR (par défaut) */
+
+body.light-theme, body {
+  --bg-color: #ffffff;
+  --card-bg: #f9f9f9;
+  --text-color: #333333;
+  --border-color: #e5e5e5;
+  --column-bg: #e2e4e6;
+  --shadow: 0 2px 4px rgba(0,0,0,0.1);
+
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  margin: 0;
+  font-family: 'Arial', sans-serif;
+  transition: background-color 0.3s, color 0.3s;
 }
 
-/* Mode sombre */
-body.dark {
-  background-color: #121212;
-  color: #ffffff;
+
+   /* MODE SOMBRE */
+body.dark-theme {
+  --bg-color: #121212;
+  --card-bg: #1e1e1e;
+  --text-color: #f5f5f5;
+  --border-color: #2c2c2c;
+  --column-bg: #333333;
+  --shadow: 0 2px 4px rgba(0,0,0,0.5);
+
+  background-color: var(--bg-color);
+  color: var(--text-color);
 }
