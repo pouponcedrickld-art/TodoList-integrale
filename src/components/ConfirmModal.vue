@@ -1,3 +1,14 @@
+            
+            <script setup>
+            defineProps({
+                isOpen: Boolean,
+                title: String,
+                message: String
+            })
+            defineEmits(['confirm', 'cancel'])
+</script>
+
+            
 <template>
     <div v-if="isOpen" class="modal-backdrop">
         <div class="modal-content">
@@ -10,15 +21,6 @@
         </div>
     </div>
 </template>
-
-<script setup>
-defineProps({
-    isOpen: Boolean,
-    title: String,
-    message: String
-})
-defineEmits(['confirm', 'cancel'])
-</script>
 
 <style scoped>
 .modal-backdrop {

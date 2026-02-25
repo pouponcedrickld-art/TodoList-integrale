@@ -1,53 +1,3 @@
-<template>
-    <div class="dashboard-view">
-        <div class="header">
-            <h1>Mes Tâches</h1>
-            <div class="header-actions">
-                <button @click="themeStore.toggleTheme" class="theme-btn">
-                    {{ themeStore.theme === 'dark' ? '☀️' : '🌙' }}
-                </button>
-                <router-link to="/board" class="nav-link">Voir le Tableau 📋</router-link>
-                <button @click="logout" class="logout-btn">Déconnexion</button>
-            </div>
-        </div>
-        
-        <AddTodo />
-
-        <div class="filters">
-            <input v-model="filterText" placeholder="🔍 Filtrer les tâches..." class="filter-input" />
-        </div>
-
-        <ul class="todo-list" ref="todoList">
-            <li v-for="todo in filteredTodos" :key="todo.id" :class="{ completed: todo.completed }">
-                <input type="checkbox" :checked="todo.completed" @change="todoStore.toggleComplete(todo.id)" :disabled="isEditing(todo)" />
-
-                <template v-if="isEditing(todo)">
-                    <input v-model="editingText" @keyup.enter="saveEdit" @keyup.esc="cancelEdit" class="edit-input" />
-                    <button @click="saveEdit" class="save-btn" title="Enregistrer">✔️</button>
-                    <button @click="cancelEdit" class="cancel-btn" title="Annuler">❌</button>
-                </template>
-                <template v-else>
-                    <span>{{ todo.title }}</span>
-                    <button @click="startEdit(todo)" class="edit-btn" title="Modifier">✏️</button>
-                    <button @click="confirmDelete(todo)" class="delete-btn">🗑️</button>
-                </template>
-            </li>
-        </ul>
-
-        <div class="links">
-            <router-link to="/trash">Voir la corbeille 🗑️</router-link>
-        </div>
-
-        <ConfirmModal 
-            :isOpen="showModal"
-            title="Supprimer la tâche ?"
-            message="Voulez-vous vraiment déplacer cette tâche vers la corbeille ?"
-            @confirm="executeDelete"
-            @cancel="showModal = false"
-        />
-    </div>
-</template>
-
 <script setup>
 import { ref, computed, onMounted, watch } from 'vue'
 import { useTodoStore } from '@/stores/todoStore'
@@ -72,12 +22,19 @@ const filteredTodos = computed(() => {
     return activeTodos.value.filter(t => t.title.toLowerCase().includes(filterText.value.toLowerCase()))
 })
 
+// Correction du Mode Sombre : Appliquer la classe au body quand le thème change
+watch(() => themeStore.theme, (newTheme) => {
+    document.body.setAttribute('data-theme', newTheme)
+    if (newTheme === 'dark') document.body.classList.add('dark-theme')
+    else document.body.classList.remove('dark-theme')
+}, { immediate: true })
+
 // Configuration du Drag and Drop
 const todoList = ref(null)
 let sortableInstance = null
 
 onMounted(() => {
-    if (todoList.value) {
+    if (todoList.value) {    
         sortableInstance = new Sortable(todoList.value, {
             animation: 150,
             ghostClass: 'sortable-ghost',
@@ -85,7 +42,7 @@ onMounted(() => {
                 // Appeler la méthode du store pour sauvegarder le nouvel ordre
                 todoStore.reorderTodos(evt.oldIndex, evt.newIndex)
             }
-        })
+        })        
     }
 })
 
@@ -122,6 +79,16 @@ const cancelEdit = () => {
     todoStore.setEditingTodo(null)
 }
 
+// Gestion du changement de statut (checkbox) avec notification
+const onToggleComplete = (todo) => {
+    todoStore.toggleComplete(todo.id)
+    if (todo.completed) {
+        toast.success(`Tâche "${todo.title}" terminée ! 👏`)
+    } else {
+        toast.info(`Tâche "${todo.title}" relancée`)
+    }
+}
+
 // Gestion de la modale de suppression
 const showModal = ref(false)
 const todoToDelete = ref(null)
@@ -147,6 +114,58 @@ const logout = () => {
     router.push('/login')
 }
 </script>
+
+<template>
+    <div class="dashboard-view">
+        <div class="header">
+            <h1>Mes Tâches</h1>
+            <div class="header-actions">
+                <button @click="themeStore.toggleTheme" class="theme-btn">
+                    {{ themeStore.theme === 'dark' ? '☀️' : '🌙' }}
+                </button>
+                <router-link to="/board" class="nav-link">Voir le Tableau 📋</router-link>
+                <button @click="logout" class="logout-btn">Déconnexion</button>
+            </div>
+        </div>
+        
+        <AddTodo />
+
+        <div class="filters">
+            <input v-model="filterText" placeholder="🔍 Filtrer les tâches..." class="filter-input" />
+        </div>
+
+        <ul class="todo-list" ref="todoList">
+            <li v-for="todo in filteredTodos" :key="todo.id" :class="{ completed: todo.completed }">
+                <input type="checkbox" :checked="todo.completed" @change="onToggleComplete(todo)" :disabled="isEditing(todo)" />
+
+                <template v-if="isEditing(todo)">
+                    <input v-model="editingText" @keyup.enter="saveEdit" @keyup.esc="cancelEdit" class="edit-input" />
+                    <button @click="saveEdit" class="save-btn" title="Enregistrer">✔️</button>
+                    <button @click="cancelEdit" class="cancel-btn" title="Annuler">❌</button>
+                </template>
+                <template v-else>
+                    <span>{{ todo.title }}</span>
+                    <button @click="startEdit(todo)" class="edit-btn" title="Modifier">✏️</button>
+                    <button @click="confirmDelete(todo)" class="delete-btn">🗑️</button>
+                </template>
+            </li>
+        </ul>
+
+        <div class="links">
+            <router-link to="/trash">Voir la corbeille 🗑️</router-link>
+        </div>
+
+        <ConfirmModal 
+            :isOpen="showModal"
+            title="Supprimer la tâche ?"
+            message="Voulez-vous vraiment déplacer cette tâche vers la corbeille ?"
+            @confirm="executeDelete"
+            @cancel="showModal = false"
+        />
+    </div>
+</template>
+
+
 
 <style scoped>
 .dashboard-view {

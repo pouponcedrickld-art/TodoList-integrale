@@ -1,6 +1,6 @@
-/* =========================
-   MODE CLAIR (par défaut)
-========================= */
+
+   /* MODE CLAIR (par défaut) */
+
 body.light-theme, body {
   --bg-color: #ffffff;
   --card-bg: #f9f9f9;
@@ -16,9 +16,8 @@ body.light-theme, body {
   transition: background-color 0.3s, color 0.3s;
 }
 
-/* =========================
-   MODE SOMBRE
-========================= */
+
+   /* MODE SOMBRE */
 body.dark-theme {
   --bg-color: #121212;
   --card-bg: #1e1e1e;

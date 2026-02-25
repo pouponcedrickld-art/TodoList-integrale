@@ -1,9 +1,3 @@
-<template>
-    <div class="add-todo">
-        <input v-model="newTodo" placeholder="Ajouter une nouvelle tâche" />
-        <button @click="addTodo">Ajouter</button>
-    </div>
-</template>
 
 <script setup>
 import { ref } from 'vue'
@@ -26,6 +20,16 @@ const addTodo = () => {
     }
 }
 </script>
+
+
+
+<template>
+    <div class="add-todo">
+        <input v-model="newTodo" placeholder="Ajouter une nouvelle tâche" />
+        <button @click="addTodo">Ajouter</button>
+    </div>
+</template>
+
 
 <style scoped>
 .add-todo {

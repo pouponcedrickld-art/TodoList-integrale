@@ -1,9 +1,3 @@
-<template>
-    <button @click="toggleTheme">
-        Switch to {{ theme === 'light' ? 'dark' : 'light' }} mode
-    </button>
-</template>
-
 <script setup>
 import { useThemeStore } from '@/stores/themeStore'
 
@@ -17,3 +11,9 @@ const toggleTheme = () => {
     themeStore.toggleTheme()
 }
 </script>
+
+<template>
+    <button @click="toggleTheme">
+        Switch to {{ theme === 'light' ? 'dark' : 'light' }} mode
+    </button>
+</template>

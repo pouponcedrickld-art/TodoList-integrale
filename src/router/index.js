@@ -21,7 +21,7 @@ const router = createRouter({
 })
 
 router.beforeEach((to, from, next) => {
-  const authStore = useAuthStore()  // ok si Pinia est installé via app.use(pinia)
+  const authStore = useAuthStore()  
 
   if (to.meta.requiresAuth && !authStore.isAuthenticated) {
     next('/login')

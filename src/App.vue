@@ -11,9 +11,10 @@ onMounted(() => {
 </script>
 
 <template>
+
   <router-view />
 </template>
 
 <style>
-/* Styles de base sont maintenant gérés par themes.css */
+
 </style>

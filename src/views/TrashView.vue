@@ -1,39 +1,3 @@
-<template>
-    <div class="trash-page">
-        <div class="trash-header">
-            <h1>Corbeille</h1>
-            <button v-if="deletedTodos.length > 0" @click="confirmEmptyTrash" class="empty-btn">Vider la corbeille</button>
-        </div>
-
-        <div class="filters" v-if="deletedTodos.length > 0">
-            <input v-model="filterText" placeholder="🔍 Chercher dans la corbeille..." class="filter-input" />
-        </div>
-
-        <div v-if="deletedTodos.length === 0">La corbeille est vide.</div>
-        
-        <ul class="todo-list">
-            <li v-for="todo in filteredDeletedTodos" :key="todo.id">
-                <span>{{ todo.title }}</span>
-                <div class="actions">
-                    <button @click="restoreTodo(todo.id)" class="restore-btn">Restaurer</button>
-                    <button @click="confirmDelete(todo)" class="delete-forever-btn">Supprimer définitivement</button>
-                </div>
-            </li>
-        </ul>
-
-        <div class="links">
-            <router-link to="/">Retour à la liste</router-link>
-        </div>
-        <ConfirmModal 
-            :isOpen="showModal"
-            :title="modalTitle"
-            :message="modalMessage"
-            @confirm="executeDelete"
-            @cancel="showModal = false"
-        />
-    </div>
-</template>
-
 <script setup>
 import { ref, computed } from 'vue'
 import { useTodoStore } from '@/stores/todoStore'
@@ -89,6 +53,45 @@ const executeDelete = () => {
     isEmptyTrashAction.value = false
 }
 </script>
+
+
+<template>
+    <div class="trash-page">
+        <div class="trash-header">
+            <h1>Corbeille</h1>
+            <button v-if="deletedTodos.length > 0" @click="confirmEmptyTrash" class="empty-btn">Vider la corbeille</button>
+        </div>
+
+        <div class="filters" v-if="deletedTodos.length > 0">
+            <input v-model="filterText" placeholder="🔍 Chercher dans la corbeille..." class="filter-input" />
+        </div>
+
+        <div v-if="deletedTodos.length === 0">La corbeille est vide.</div>
+        
+        <ul class="todo-list">
+            <li v-for="todo in filteredDeletedTodos" :key="todo.id">
+                <span>{{ todo.title }}</span>
+                <div class="actions">
+                    <button @click="restoreTodo(todo.id)" class="restore-btn">Restaurer</button>
+                    <button @click="confirmDelete(todo)" class="delete-forever-btn">Supprimer définitivement</button>
+                </div>
+            </li>
+        </ul>
+
+        <div class="links">
+            <router-link to="/">Retour à la liste</router-link>
+        </div>
+        <ConfirmModal 
+            :isOpen="showModal"
+            :title="modalTitle"
+            :message="modalMessage"
+            @confirm="executeDelete"
+            @cancel="showModal = false"
+        />
+    </div>
+</template>
+
+
 
 <style scoped>
 .trash-page {

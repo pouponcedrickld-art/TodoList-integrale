@@ -1,3 +1,63 @@
+                <script setup>
+                import { computed, watch } from 'vue'
+                import { useTodoStore } from '@/stores/todoStore'
+                import { useThemeStore } from '@/stores/themeStore'
+                import { useToast } from 'vue-toastification'
+                import draggable from 'vuedraggable'
+                
+                const store = useTodoStore()
+                const themeStore = useThemeStore()
+                const toast = useToast()
+                
+                // Correction du Mode Sombre
+                watch(() => themeStore.theme, (newTheme) => {
+                    document.body.setAttribute('data-theme', newTheme)
+                    if (newTheme === 'dark') document.body.classList.add('dark-theme')
+                    else document.body.classList.remove('dark-theme')
+                }, { immediate: true })
+                
+                // Fonction utilitaire pour créer une propriété calculée (get/set) pour chaque colonne
+                const createColumn = (status) => computed({
+                    get: () => store.todos.filter(t => {
+                        // Gestion de la compatibilité : si pas de status, on utilise completed
+                        const currentStatus = t.status || (t.completed ? 'done' : 'todo')
+                        return currentStatus === status && !t.deleted
+                    }),
+                    set: (newOrder) => {
+                        // Quand les tâches sont réordonnées dans cette colonne, on met à jour l'ordre
+                        store.reorderTodosFromArray(newOrder)
+                        // Ensuite, on met à jour le statut pour les tâches qui ont changé de colonne
+                        newOrder.forEach(item => {
+                            const currentStatus = item.status || (item.completed ? 'done' : 'todo')
+                            if (currentStatus !== status) {
+                                const result = store.updateStatus(item.id, status)
+                                if (result) {
+                                    const statusNames = {
+                                        'todo': 'À faire',
+                                        'in-progress': 'En cours',
+                                        'done': 'Terminé'
+                                    }
+                                    toast.info(`Tâche "${result.todo.title}" déplacée: ${statusNames[result.oldStatus]} → ${statusNames[result.newStatus]}`)
+                                }
+                            }
+                        })
+                    }
+                })
+                
+                const todoList = createColumn('todo')
+                const inProgressList = createColumn('in-progress')
+                const doneList = createColumn('done')
+                
+                // Suppression avec notification
+                const deleteTask = (id) => {
+                    const deleted = store.deleteTodo(id)
+                    if (deleted) {
+                        toast.warning(`Tâche "${deleted.title}" supprimée du tableau`)
+                    }
+                }
+                </script>
+
+                
 <template>
     <div class="board-view">
         <router-link to="/" class="nav-link-back">← Retour au Dashboard</router-link>
@@ -9,22 +69,20 @@
         </div>
 
         <div class="kanban-board">
-            <!-- Colonne À faire -->
+            <!-- Colonne en cour -->
             <div class="column todo-column">
-                <h2 class="column-title">À faire</h2>
-                <draggable 
-                    v-model="todoList" 
+                <h2 class="column-title">En cours</h2>
+                <draggable v-model="todoList" 
                     group="tasks" 
                     item-key="id"
                     class="drag-area"
                     ghost-class="ghost-card"
-                    :key="`todo-${store.todos.length}`"
-                >
+                    :key="`todo-${store.todos.length}`">
                     <template #item="{element}">
                         <div class="task-card">
                             <div class="card-content">
                                 <p>{{ element.title }}</p>
-                                <button @click.stop="store.deleteTodo(element.id)" class="icon-btn delete-btn" title="Supprimer">×</button>
+                                <button @click.stop="deleteTask(element.id)" class="icon-btn delete-btn" title="Supprimer">×</button>
                             </div>
                             <span class="date">{{ new Date(element.createdAt).toLocaleDateString() }}</span>
                         </div>
@@ -32,35 +90,13 @@
                 </draggable>
             </div>
 
-            <!-- Colonne En cours -->
-            <div class="column progress-column">
-                <h2 class="column-title">En cours</h2>
-                <draggable 
-                    v-model="inProgressList" 
-                    group="tasks" 
-                    item-key="id"
-                    class="drag-area"
-                    ghost-class="ghost-card"
-                    :key="`progress-${store.todos.length}`"
-                >
-                    <template #item="{element}">
-                        <div class="task-card">
-                            <div class="card-content">
-                                <p>{{ element.title }}</p>
-                                <button @click.stop="store.deleteTodo(element.id)" class="icon-btn delete-btn" title="Supprimer">×</button>
-                            </div>
-                            <span class="date">{{ new Date(element.createdAt).toLocaleDateString() }}</span>
-                        </div>
-                    </template>
-                </draggable>
-            </div>
 
             <!-- Colonne Terminé -->
             <div class="column done-column">
                 <h2 class="column-title">Terminé</h2>
                 <draggable 
                     v-model="doneList" 
-                    group="tasks" 
+                    group="tasks"
                     item-key="id"
                     class="drag-area"
                     ghost-class="ghost-card"
@@ -70,7 +106,7 @@
                         <div class="task-card done">
                             <div class="card-content">
                                 <p>{{ element.title }}</p>
-                                <button @click.stop="store.deleteTodo(element.id)" class="icon-btn delete-btn" title="Supprimer">×</button>
+                                <button @click.stop="deleteTask(element.id)" class="icon-btn delete-btn" title="Supprimer">×</button>
                             </div>
                             <span class="date">{{ new Date(element.createdAt).toLocaleDateString() }}</span>
                         </div>
@@ -81,49 +117,6 @@
     </div>
 </template>
 
-<script setup>
-import { computed } from 'vue'
-import { useTodoStore } from '@/stores/todoStore'
-import { useThemeStore } from '@/stores/themeStore'
-import { useToast } from 'vue-toastification'
-import draggable from 'vuedraggable'
-
-const store = useTodoStore()
-const themeStore = useThemeStore()
-const toast = useToast()
-
-// Fonction utilitaire pour créer une propriété calculée (get/set) pour chaque colonne
-const createColumn = (status) => computed({
-    get: () => store.todos.filter(t => {
-        // Gestion de la compatibilité : si pas de status, on utilise completed
-        const currentStatus = t.status || (t.completed ? 'done' : 'todo')
-        return currentStatus === status && !t.deleted
-    }),
-    set: (newOrder) => {
-        // Quand les tâches sont réordonnées dans cette colonne, on met à jour l'ordre
-        store.reorderTodosFromArray(newOrder)
-        // Ensuite, on met à jour le statut pour les tâches qui ont changé de colonne
-        newOrder.forEach(item => {
-            const currentStatus = item.status || (item.completed ? 'done' : 'todo')
-            if (currentStatus !== status) {
-                const result = store.updateStatus(item.id, status)
-                if (result) {
-                    const statusNames = {
-                        'todo': 'À faire',
-                        'in-progress': 'En cours',
-                        'done': 'Terminé'
-                    }
-                    toast.info(`Tâche "${result.todo.title}" déplacée: ${statusNames[result.oldStatus]} → ${statusNames[result.newStatus]}`)
-                }
-            }
-        })
-    }
-})
-
-const todoList = createColumn('todo')
-const inProgressList = createColumn('in-progress')
-const doneList = createColumn('done')
-</script>
 
 <style scoped>
 .board-view { padding: 20px; min-height: 100vh; position: relative; }

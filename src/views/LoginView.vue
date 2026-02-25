@@ -1,13 +1,4 @@
-<template>
-    <div class="login-page">
-        <h1>Connexion</h1>
-        <form @submit.prevent="handleLogin" class="login-form">
-            <input v-model="username" placeholder="Nom d'utilisateur" required />
-            <input type="password" v-model="password" placeholder="Mot de passe (facultatif)" />
-            <button type="submit">Se connecter</button>
-        </form>
-    </div>
-</template>
+
 
 <script setup>
 import { ref } from 'vue'
@@ -30,6 +21,19 @@ const handleLogin = () => {
     }
 }
 </script>
+
+
+<template>
+    <div class="login-page">
+        <h1>Connexion</h1>
+        <form @submit.prevent="handleLogin" class="login-form">
+            <input v-model="username" placeholder="Nom d'utilisateur" required />
+            <input type="password" v-model="password" placeholder="Mot de passe "  required />
+            <button type="submit">Se connecter</button>
+        </form>
+    </div>
+</template>
+
 
 <style scoped>
 .login-page {
